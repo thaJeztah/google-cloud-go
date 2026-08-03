@@ -34,7 +34,9 @@ import (
 )
 
 const (
-	es256KeySize      int    = 32
+	es256KeySize       int = 32
+	es256SignatureSize     = 2 * es256KeySize
+
 	googleIAPCertsURL string = "https://www.gstatic.com/iap/verify/public_key-jwk"
 	googleSACertsURL  string = "https://www.googleapis.com/oauth2/v3/certs"
 )
@@ -177,6 +179,9 @@ func (v *Validator) validateRS256(ctx context.Context, keyID string, hashedConte
 }
 
 func (v *Validator) validateES256(ctx context.Context, keyID string, hashedContent []byte, sig []byte) error {
+	if len(sig) != es256SignatureSize {
+		return fmt.Errorf("idtoken: invalid ES256 signature length: got %d, want %d", len(sig), es256SignatureSize)
+	}
 	certResp, err := v.client.getCert(ctx, googleIAPCertsURL)
 	if err != nil {
 		return err
